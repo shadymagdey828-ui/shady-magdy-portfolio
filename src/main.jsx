@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowDownRight, ArrowUpRight, ArrowRight, Menu, X, Instagram, Linkedin, Mail, MoveUpRight } from "lucide-react";
 import "./index.css";
 import Admin from "./Admin";
+import { supabase } from "./lib/supabase";
 
 const projects = [
   { n: "01", name: "SOLVAR", type: "Automotive Care · Content Strategy", desc: "Building a clearer product story through benefit-led content and a consistent brand voice.", tags: ["Content Strategy", "Copywriting", "Account Management"], tone: "red" },
@@ -17,6 +18,21 @@ function App() {
   if (window.location.pathname === "/admin" || window.location.pathname.startsWith("/admin/")) return <Admin />;
   const [menu, setMenu] = React.useState(false);
   const [active, setActive] = React.useState("home");
+  const [cmsProjects, setCmsProjects] = React.useState(projects);
+  React.useEffect(() => {
+    if (!supabase) return;
+    supabase.from("projects").select("*").eq("is_published", true).order("sort_order")
+      .then(({data}) => {
+        if (data && data.length) setCmsProjects(data.map((item,index) => ({
+          n: String(index + 1).padStart(2,"0"),
+          name: item.client_name,
+          type: item.industry || item.title,
+          desc: item.summary || "",
+          tags: item.role ? [item.role] : ["Marketing Strategy"],
+          tone: ["red","wine","plum","dark"][index % 4]
+        })));
+      });
+  }, []);
   React.useEffect(() => {
     const onScroll = () => {
       const ids = ["home","about","experience","work","contact"];
@@ -68,7 +84,7 @@ function App() {
     <section className="work section-wrap" id="work">
       <div className="section-label"><span>03 / SELECTED WORK</span><span>A FEW STORIES, NOT JUST POSTS</span></div>
       <div className="work-heading"><h2>Work with<br/><em>intention.</em></h2><p>A selection of brand experiences shaped through strategy, content direction and close collaboration.</p></div>
-      <div className="project-list">{projects.map((p,i)=><motion.article className="project" key={p.n} initial="hidden" whileInView="show" viewport={{once:true,amount:.2}} variants={reveal}><div className={`project-visual ${p.tone}`}><span className="visual-no">{p.n} / CASE</span><div className="visual-orbit"/><div className="visual-name">{p.name}<sup>®</sup></div><span className="visual-bottom">BRAND COMMUNICATION</span></div><div className="project-info"><div><span className="project-type">{p.type}</span><h3>{p.name}</h3><p>{p.desc}</p><div className="chips">{p.tags.map(t=><span key={t}>{t}</span>)}</div></div><a className="project-arrow" href="#contact" aria-label={`Ask about ${p.name}`}><ArrowUpRight/></a></div></motion.article>)}</div>
+      <div className="project-list">{cmsProjects.map((p,i)=><motion.article className="project" key={p.n} initial="hidden" whileInView="show" viewport={{once:true,amount:.2}} variants={reveal}><div className={`project-visual ${p.tone}`}><span className="visual-no">{p.n} / CASE</span><div className="visual-orbit"/><div className="visual-name">{p.name}<sup>®</sup></div><span className="visual-bottom">BRAND COMMUNICATION</span></div><div className="project-info"><div><span className="project-type">{p.type}</span><h3>{p.name}</h3><p>{p.desc}</p><div className="chips">{p.tags.map(t=><span key={t}>{t}</span>)}</div></div><a className="project-arrow" href="#contact" aria-label={`Ask about ${p.name}`}><ArrowUpRight/></a></div></motion.article>)}</div>
       <p className="work-note">Selected work descriptions are intentionally focused on my role and process. Detailed case studies and verified project outcomes can be added as each project is documented.</p>
     </section>
     <section className="expertise section-wrap">
