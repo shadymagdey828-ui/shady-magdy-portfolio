@@ -1,7 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+// The publishable key is designed for browser use; database access is protected by RLS.
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || "https://ivqhwrmitjwxzmchofii.supabase.co";
+const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_Xd6zoiORapEfp_DM0ieOmQ_zvN3PYi6";
 
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabasePublishableKey);
 
