@@ -52,7 +52,8 @@ export default function Admin() {
   }
   async function save(e) {
     e.preventDefault(); setBusy(true); setNotice("");
-    const payload = {...editing};\n    if (table !== "skills") payload.updated_at = new Date().toISOString();
+    const payload = {...editing};
+    if (table !== "skills") payload.updated_at = new Date().toISOString();
     delete payload.id; delete payload.created_at;
     const q = editing.id ? supabase.from(table).update(payload).eq("id",editing.id) : supabase.from(table).insert(payload);
     const {error} = await q;
