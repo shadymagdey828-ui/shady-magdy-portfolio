@@ -15,7 +15,7 @@ const projects = [
 
 const reveal = { hidden: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0, transition: { duration: .7, ease: [.22,1,.36,1] } } };
 function App() {
-  if (window.location.pathname === "/admin" || window.location.pathname.startsWith("/admin/")) return <Admin />;
+  if (window.location.pathname.endsWith("/admin") || window.location.pathname.includes("/admin/")) return <Admin />;
   const [menu, setMenu] = React.useState(false);
   const [active, setActive] = React.useState("home");
   const [cmsProjects, setCmsProjects] = React.useState(projects);
