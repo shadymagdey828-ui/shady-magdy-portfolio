@@ -13,11 +13,35 @@ const projects = [
   { n: "04", name: "SOLID TRADE", type: "Healthcare Solutions · Marketing", desc: "Structuring communication for a specialised category with clarity, consistency and trust.", tags: ["Brand Communication", "Content Planning"], tone: "dark" }
 ];
 
+const caseStudies = {
+  SOLVAR: {
+    category: "Automotive care · Consumer products",
+    overview: "Creative campaign and content development for an automotive-care product range, making product benefits clear and relevant to everyday drivers.",
+    challenge: "Communicate a broad car-care range without making the content feel like a repetitive product catalogue. Each post needed to connect a product feature with a recognisable driving or maintenance need.",
+    strategy: "Developed a Formula 1-inspired campaign direction built around speed, precision and performance. The Pit Stop concept positioned SOLVAR as the care team that helps keep a car ready for changing road conditions.",
+    execution: "Translated the campaign direction into benefit-led Arabic social content, product explainers and coordinated visual concepts. Supplied examples include the Master Bundle, Tire Shine, Hydro Shield Pro and Snow Foam Shampoo Wax.",
+    role: "Account Manager & Marketing Specialist at NXTEP Digital Solutions — campaign concept development, strategic content planning, creative direction, marketing copy and coordination of campaign execution.",
+    deliverables: ["F1 / Pit Stop campaign concept", "Arabic social media copywriting", "Product-benefit content", "Creative direction & execution coordination"]
+  },
+  "AL FAROUK": {
+    category: "Industrial refrigeration · B2B",
+    overview: "Marketing and content development for a company specialising in cold rooms, freezers and industrial cooling solutions.",
+    challenge: "Make technical services and industrial products easier for business audiences to understand, while communicating the operational value behind the solutions.",
+    strategy: "Organised communication around practical business problems: shipping delays, insulation quality, temperature stability, equipment efficiency and end-to-end project delivery.",
+    execution: "Created structured Arabic content translating technical details into clear benefits. Supplied examples cover loading-dock solutions, sandwich panels, cold-room installations, project visualisation and the company's service scope.",
+    role: "Account management and client communication, marketing strategy, content strategy and planning, creative concept development, copywriting, creative direction and execution coordination.",
+    deliverables: ["B2B content direction", "Arabic technical-to-benefit copywriting", "Service and solution explainers", "Creative execution coordination"]
+  }
+};
+
+const clientNames = ["BLACK & WHITE", "CUC", "SOLID", "SOLVAR", "NXTEP", "INVACARE", "WAZIDI RESORT", "MMA DOOR", "ALFAROUK ALPHA Z", "H.I.T.H", "MAGICLEEN", "NEXT TRAVEL", "MR. SHINE", "BETCO", "SAFQAT", "QUEEN TOYA", "PARMA FOODS"];
+
 const reveal = { hidden: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0, transition: { duration: .7, ease: [.22,1,.36,1] } } };
 function App() {
   if (window.location.pathname.endsWith("/admin") || window.location.pathname.includes("/admin/")) return <Admin />;
   const [menu, setMenu] = React.useState(false);
   const [active, setActive] = React.useState("home");
+  const [expandedProject, setExpandedProject] = React.useState("");
   const [cmsProjects, setCmsProjects] = React.useState(projects);
   const [cmsExperience, setCmsExperience] = React.useState([
     {company:"NXTEP Digital Solutions",role:"Account Manager & Marketing Specialist",period:"2025 — PRESENT",description:"Managing client communication and coordinating the marketing process from brief and strategy to content planning and creative execution."},
@@ -47,14 +71,14 @@ function App() {
   }, []);
   React.useEffect(() => {
     const onScroll = () => {
-      const ids = ["home","about","experience","work","contact"];
+      const ids = ["home","about","experience","work","clients","contact"];
       const current = ids.reverse().find(id => document.getElementById(id)?.getBoundingClientRect().top <= 150);
       if (current) setActive(current);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  const links = [["home","Home"],["about","About"],["experience","Experience"],["work","Selected Work"],["contact","Contact"]];
+  const links = [["home","Home"],["about","About"],["experience","Experience"],["work","Selected Work"],["clients","Clients"],["contact","Contact"]];
   return <main>
     <nav className="nav">
       <a className="wordmark" href="#home">SM<span>.</span></a>
@@ -94,15 +118,16 @@ function App() {
     <section className="work section-wrap" id="work">
       <div className="section-label"><span>03 / SELECTED WORK</span><span>A FEW STORIES, NOT JUST POSTS</span></div>
       <div className="work-heading"><h2>Work with<br/><em>intention.</em></h2><p>A selection of brand experiences shaped through strategy, content direction and close collaboration.</p></div>
-      <div className="project-list">{cmsProjects.map((p,i)=><motion.article className="project" key={p.n} initial="hidden" whileInView="show" viewport={{once:true,amount:.2}} variants={reveal}><div className={`project-visual ${p.tone}`}><span className="visual-no">{p.n} / CASE</span><div className="visual-orbit"/><div className="visual-name">{p.name}<sup>®</sup></div><span className="visual-bottom">BRAND COMMUNICATION</span></div><div className="project-info"><div><span className="project-type">{p.type}</span><h3>{p.name}</h3><p>{p.desc}</p><div className="chips">{p.tags.map(t=><span key={t}>{t}</span>)}</div></div><a className="project-arrow" href="#contact" aria-label={`Ask about ${p.name}`}><ArrowUpRight/></a></div></motion.article>)}</div>
-      <p className="work-note">Selected work descriptions are intentionally focused on my role and process. Detailed case studies and verified project outcomes can be added as each project is documented.</p>
+      <div className="project-list">{cmsProjects.map((p,i)=>{const detail=caseStudies[p.name];const isOpen=expandedProject===p.name;return <motion.article className="project" key={p.n} initial="hidden" whileInView="show" viewport={{once:true,amount:.2}} variants={reveal}><div className={"project-visual "+p.tone}><span className="visual-no">{p.n} / CASE</span><div className="visual-orbit"/><div className="visual-name">{p.name}<sup>®</sup></div><span className="visual-bottom">BRAND COMMUNICATION</span></div><div className="project-info"><div><span className="project-type">{p.type}</span><h3>{p.name}</h3><p>{p.desc}</p><div className="chips">{p.tags.map(t=><span key={t}>{t}</span>)}</div></div><button className="project-arrow" onClick={()=>setExpandedProject(isOpen?"":p.name)} aria-label="Toggle case study"><ArrowUpRight/></button></div>{detail&&isOpen&&<div className="case-detail"><div className="case-intro"><span>CASE STUDY / {detail.category}</span><p>{detail.overview}</p></div><div className="case-columns">{[["THE CHALLENGE",detail.challenge],["THE STRATEGY",detail.strategy],["THE EXECUTION",detail.execution],["MY ROLE",detail.role]].map(([title,body])=><div key={title}><h4>{title}</h4><p>{body}</p></div>)}</div><div className="case-deliverables"><h4>SELECTED DELIVERABLES</h4>{detail.deliverables.map(item=><span key={item}>{item}</span>)}</div></div>}</motion.article>})}</div>
+      <p className="work-note">Case studies are based on the supplied portfolio material. No unverified performance metrics or sales results have been added.</p>
     </section>
+    <section className="clients section-wrap" id="clients"><div className="section-label"><span>04 / CLIENTS & BRANDS</span><span>BRANDS ACROSS DIFFERENT INDUSTRIES</span></div><div className="clients-heading"><h2>Good work is<br/><em>built together.</em></h2><p>A selection of organisations and brands represented in the supplied portfolio.</p></div><div className="client-wordmarks">{clientNames.map((name,i)=><div className="client-wordmark" key={name}><span>{String(i+1).padStart(2,"0")}</span><strong>{name}</strong></div>)}</div></section>
     <section className="expertise section-wrap">
-      <div className="section-label"><span>04 / EXPERTISE</span><span>WHAT I BRING TO THE TABLE</span></div>
+      <div className="section-label"><span>05 / EXPERTISE</span><span>WHAT I BRING TO THE TABLE</span></div>
       <div className="expertise-grid"><h2>Clarity in<br/><em>every layer.</em></h2><div className="expertise-items">{[...new Set(cmsSkills.map(s=>s.category))].map((category,index)=><div key={category}><span>{String(index+1).padStart(2,"0")}</span><h3>{category}</h3><p>{cmsSkills.filter(s=>s.category===category).map(s=>s.name).join(" · ")}</p></div>)}</div></div>
     </section>
-    <section className="education section-wrap"><div className="section-label"><span>05 / EDUCATION</span><span>FOUNDATION</span></div><div className="education-row"><h3>Canadian International College</h3><div><p>Business Administration</p><span>GRADE: VERY GOOD</span></div></div></section>
-    <section className="contact section-wrap" id="contact"><div className="section-label"><span>06 / CONTACT</span><span>HAVE A GOOD ONE IN MIND?</span></div><p className="contact-kicker">LET'S MAKE IT MATTER.</p><h2>Have a project?<br/><em>Let's talk.</em></h2><a className="contact-mail" href="mailto:hello@shadymagdy.com">GET IN TOUCH <ArrowUpRight/></a><div className="contact-bottom"><span>SHADY MAGDY · MARKETING & ACCOUNT MANAGEMENT</span><div><a href="https://www.linkedin.com/" target="_blank" rel="noreferrer">LINKEDIN <MoveUpRight size={13}/></a><a href="https://www.instagram.com/" target="_blank" rel="noreferrer">INSTAGRAM <MoveUpRight size={13}/></a></div></div></section>
+    <section className="education section-wrap"><div className="section-label"><span>06 / EDUCATION</span><span>FOUNDATION</span></div><div className="education-row"><h3>Canadian International College</h3><div><p>Business Administration</p><span>GRADE: VERY GOOD</span></div></div></section>
+    <section className="contact section-wrap" id="contact"><div className="section-label"><span>07 / CONTACT</span><span>HAVE A GOOD ONE IN MIND?</span></div><p className="contact-kicker">LET'S MAKE IT MATTER.</p><h2>Have a project?<br/><em>Let's talk.</em></h2><a className="contact-mail" href="mailto:hello@shadymagdy.com">GET IN TOUCH <ArrowUpRight/></a><div className="contact-bottom"><span>SHADY MAGDY · MARKETING & ACCOUNT MANAGEMENT</span><div><a href="https://www.linkedin.com/" target="_blank" rel="noreferrer">LINKEDIN <MoveUpRight size={13}/></a><a href="https://www.instagram.com/" target="_blank" rel="noreferrer">INSTAGRAM <MoveUpRight size={13}/></a></div></div></section>
     <footer><span>© 2026 SHADY MAGDY</span><span>BUILT WITH INTENTION.</span><a href="#home">BACK TO TOP ↑</a></footer>
   </main>;
 }
