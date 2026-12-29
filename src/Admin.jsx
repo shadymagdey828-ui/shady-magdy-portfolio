@@ -1,0 +1,79 @@
+import React from "react";
+import { supabase } from "./lib/supabase";
+import { ArrowLeft, LogOut, Plus, Save, Trash2, LayoutDashboard, BriefcaseBusiness, Layers3, GraduationCap } from "lucide-react";
+import "./admin.css";
+
+const emptyProject = {slug:"",client_name:"",industry:"",title:"",summary:"",challenge:"",strategy:"",execution:"",role:"",cover_image:"",featured:false,is_published:false,sort_order:0};
+const emptyExperience = {company:"",role:"",period:"",description:"",sort_order:0,is_published:true};
+const emptySkill = {category:"",name:"",sort_order:0,is_published:true};
+
+export default function Admin() {
+  const [session,setSession] = React.useState(null);
+  const [email,setEmail] = React.useState("");
+  const [password,setPassword] = React.useState("");
+  const [checking,setChecking] = React.useState(true);
+  const [allowed,setAllowed] = React.useState(false);
+  const [tab,setTab] = React.useState("projects");
+  const [rows,setRows] = React.useState([]);
+  const [editing,setEditing] = React.useState(null);
+  const [busy,setBusy] = React.useState(false);
+  const [notice,setNotice] = React.useState("");
+  const table = tab === "projects" ? "projects" : tab === "experience" ? "experience" : "skills";
+  const blank = tab === "projects" ? emptyProject : tab === "experience" ? emptyExperience : emptySkill;
+
+  const verify = React.useCallback(async (s) => {
+    if (!s?.user) { setAllowed(false); setChecking(false); return; }
+    const {data,error} = await supabase.from("admin_users").select("user_id").eq("user_id",s.user.id).maybeSingle();
+    setAllowed(!error && Boolean(data));
+    setChecking(false);
+  },[]);
+
+  React.useEffect(() => {
+    if (!supabase) { setChecking(false); return; }
+    supabase.auth.getSession().then(({data})=>{setSession(data.session); return verify(data.session);});
+    const {data:{subscription}} = supabase.auth.onAuthStateChange((_event,s)=>{setSession(s); verify(s);});
+    return ()=>subscription.unsubscribe();
+  },[verify]);
+
+  const load = React.useCallback(async () => {
+    if (!allowed) return;
+    setBusy(true);
+    const {data,error} = await supabase.from(table).select("*").order("sort_order",{ascending:true});
+    if (error) setNotice(error.message); else setRows(data || []);
+    setBusy(false);
+  },[allowed,table]);
+  React.useEffect(()=>{load();setEditing(null);},[load]);
+
+  async function signIn(e) {
+    e.preventDefault(); setBusy(true); setNotice("");
+    const {error} = await supabase.auth.signInWithPassword({email,password});
+    if(error) setNotice(error.message);
+    setBusy(false);
+  }
+  async function save(e) {
+    e.preventDefault(); setBusy(true); setNotice("");
+    const payload = {...editing,updated_at:new Date().toISOString()};
+    delete payload.id; delete payload.created_at;
+    const q = editing.id ? supabase.from(table).update(payload).eq("id",editing.id) : supabase.from(table).insert(payload);
+    const {error} = await q;
+    if(error) setNotice(error.message); else {setNotice("Saved successfully.");setEditing(null);await load();}
+    setBusy(false);
+  }
+  async function remove(row) {
+    if(!window.confirm("Delete this item permanently?")) return;
+    const {error} = await supabase.from(table).delete().eq("id",row.id);
+    setNotice(error ? error.message : "Item deleted.");
+    if(!error) load();
+  }
+  async function logout(){await supabase.auth.signOut();setAllowed(false);setSession(null);}
+  if (!supabase) return <div className="admin-screen"><div className="admin-login"><span className="admin-mark">SM<span>.</span></span><h1>Admin setup required</h1><p>Add the Supabase URL and publishable key to the site's environment variables, then redeploy.</p><a href="/">← Back to portfolio</a></div></div>;
+  if (checking) return <div className="admin-screen"><p>Checking access…</p></div>;
+  if (!session || !allowed) return <div className="admin-screen"><form className="admin-login" onSubmit={signIn}><a className="admin-back" href="/">← BACK TO PORTFOLIO</a><span className="admin-mark">SM<span>.</span></span><p className="admin-eyebrow">PRIVATE WORKSPACE</p><h1>Welcome back.</h1><p>Sign in with your authorised administrator account.</p><label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="username"/></label><label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required autoComplete="current-password"/></label>{notice && <p className="admin-notice">{notice}</p>}<button className="admin-primary" disabled={busy}>{busy?"Signing in…":"Sign in"}</button>{session && !allowed && <p className="admin-notice">This account is not authorised to access the dashboard.</p>}</form></div>;
+
+  const tabs = [{id:"projects",label:"Projects",icon:Layers3},{id:"experience",label:"Experience",icon:BriefcaseBusiness},{id:"skills",label:"Skills",icon:GraduationCap}];
+  const fields = tab==="projects"
+    ? [["client_name","Client"],["title","Project title"],["slug","URL slug"],["industry","Industry"],["summary","Summary"],["challenge","Challenge"],["strategy","Strategy"],["execution","Execution"],["role","My role"],["cover_image","Cover image URL"],["sort_order","Order"]]
+    : tab==="experience" ? [["company","Company / organisation"],["role","Role"],["period","Period"],["description","Description"],["sort_order","Order"]]
+    : [["category","Category"],["name","Skill"],["sort_order","Order"]];
+  return <div className="admin-shell"><aside className="admin-sidebar"><a className="admin-mark" href="/">SM<span>.</span></a><p className="admin-eyebrow">PORTFOLIO CMS</p><nav>{tabs.map(t=><button className={tab===t.id?"selected":""} key={t.id} onClick={()=>{setTab(t.id);setEditing(null);}}><t.icon size={17}/>{t.label}</button>)}</nav><a className="admin-public" href="/">← View public site</a><button className="admin-logout" onClick={logout}><LogOut size={16}/> Sign out</button></aside><main className="admin-main"><header><div><p className="admin-eyebrow">CONTENT MANAGEMENT</p><h1>{tab[0].toUpperCase()+tab.slice(1)}</h1></div><button className="admin-primary" onClick={()=>setEditing({...blank})}><Plus size={16}/> Add new</button></header>{notice && <p className="admin-notice">{notice}</p>}{editing ? <form className="admin-editor" onSubmit={save}><div className="admin-editor-head"><h2>{editing.id?"Edit item":"New item"}</h2><button type="button" onClick={()=>setEditing(null)}>Cancel</button></div><div className="admin-fields">{fields.map(([key,label])=><label className={["summary","challenge","strategy","execution","description"].includes(key)?"wide":""} key={key}>{label}{["summary","challenge","strategy","execution","description"].includes(key)?<textarea rows="4" value={editing[key]??""} onChange={e=>setEditing({...editing,[key]:e.target.value})}/>:<input type={key==="sort_order"?"number":"text"} value={editing[key]??""} onChange={e=>setEditing({...editing,[key]:key==="sort_order"?Number(e.target.value):e.target.value})} required={["client_name","title","slug","company","role","category","name"].includes(key)}/>}</label>)}</div><div className="admin-toggles">{(tab==="projects"?["featured","is_published"]:["is_published"]).map(k=><label key={k}><input type="checkbox" checked={Boolean(editing[k])} onChange={e=>setEditing({...editing,[k]:e.target.checked})}/>{k==="is_published"?"Published":"Featured"}</label>)}</div><button className="admin-primary" disabled={busy}><Save size={16}/> Save changes</button></form> : <div className="admin-list">{busy?<p>Loading…</p>:rows.length===0?<div className="admin-empty">No {tab} yet. Add your first item.</div>:rows.map(row=><article className="admin-row" key={row.id}><div><strong>{row.title||row.company||row.name||row.client_name}</strong><span>{row.client_name||row.role||row.category} {row.is_published===false?"· Draft":""}</span></div><div className="admin-row-actions"><button onClick={()=>setEditing({...row})}>Edit</button><button className="danger" onClick={()=>remove(row)}><Trash2 size={15}/></button></div></article>)}</div>}</main></div>;
+}
