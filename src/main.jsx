@@ -19,19 +19,31 @@ function App() {
   const [menu, setMenu] = React.useState(false);
   const [active, setActive] = React.useState("home");
   const [cmsProjects, setCmsProjects] = React.useState(projects);
+  const [cmsExperience, setCmsExperience] = React.useState([
+    {company:"NXTEP Digital Solutions",role:"Account Manager & Marketing Specialist",period:"2025 — PRESENT",description:"Managing client communication and coordinating the marketing process from brief and strategy to content planning and creative execution."},
+    {company:"Enactus · Canadian International College",role:"Head of Media",period:"2022 — 2024",description:"Led media activities and represented CIC in national competitions."},
+    {company:"Student Activities",role:"GDG Media Supervisor · CIC SU Marketing Team Head",period:"CIC",description:"Collaborated with student teams on communication, media and marketing initiatives."}
+  ]);
+  const [cmsSkills, setCmsSkills] = React.useState([
+    {category:"Account Management",name:"Client Communication"},{category:"Account Management",name:"Client Relationship Management"},
+    {category:"Marketing Strategy",name:"Marketing Strategy"},{category:"Marketing Strategy",name:"Content Strategy & Planning"},
+    {category:"Creative & Content",name:"Copywriting"},{category:"Creative & Content",name:"Creative Campaign Coordination"}
+  ]);
   React.useEffect(() => {
     if (!supabase) return;
-    supabase.from("projects").select("*").eq("is_published", true).order("sort_order")
-      .then(({data}) => {
-        if (data && data.length) setCmsProjects(data.map((item,index) => ({
-          n: String(index + 1).padStart(2,"0"),
-          name: item.client_name,
-          type: item.industry || item.title,
-          desc: item.summary || "",
-          tags: item.role ? [item.role] : ["Marketing Strategy"],
-          tone: ["red","wine","plum","dark"][index % 4]
-        })));
-      });
+    Promise.all([
+      supabase.from("projects").select("*").eq("is_published", true).order("sort_order"),
+      supabase.from("experience").select("*").eq("is_published", true).order("sort_order"),
+      supabase.from("skills").select("*").eq("is_published", true).order("sort_order")
+    ]).then(([projectResult, experienceResult, skillResult]) => {
+      if (projectResult.data?.length) setCmsProjects(projectResult.data.map((item,index) => ({
+        n: String(index + 1).padStart(2,"0"), name: item.client_name, type: item.industry || item.title,
+        desc: item.summary || "", tags: item.role ? [item.role] : ["Marketing Strategy"],
+        tone: ["red","wine","plum","dark"][index % 4], cover: item.cover_image
+      })));
+      if (experienceResult.data?.length) setCmsExperience(experienceResult.data);
+      if (skillResult.data?.length) setCmsSkills(skillResult.data);
+    });
   }, []);
   React.useEffect(() => {
     const onScroll = () => {
@@ -77,9 +89,7 @@ function App() {
     </section>
     <section className="experience section-wrap" id="experience">
       <div className="section-label"><span>02 / EXPERIENCE</span><span>WHERE STRATEGY MEETS EXECUTION</span></div>
-      <div className="experience-row"><div className="exp-date">2025 — PRESENT</div><div className="exp-main"><h3>NXTEP Digital Solutions</h3><p className="exp-role">Account Manager & Marketing Specialist</p><p>Managing client communication and coordinating the marketing process from brief and strategy to content planning and creative execution.</p><div className="chips"><span>Client Relations</span><span>Marketing Strategy</span><span>Content Planning</span><span>Creative Coordination</span></div></div><div className="exp-type">PROFESSIONAL<br/>EXPERIENCE</div></div>
-      <div className="experience-row"><div className="exp-date">2022 — 2024</div><div className="exp-main"><h3>Enactus · Canadian International College</h3><p className="exp-role">Head of Media</p><p>Led media activities and represented CIC in national competitions.</p></div><div className="exp-type">LEADERSHIP</div></div>
-      <div className="experience-row"><div className="exp-date">CIC</div><div className="exp-main"><h3>Student Activities</h3><p className="exp-role">GDG Media Supervisor · CIC SU Marketing Team Head</p><p>Collaborated with student teams on communication, media and marketing initiatives.</p></div><div className="exp-type">COMMUNITY</div></div>
+      {cmsExperience.map((item,index)=><motion.div className="experience-row" key={item.id || item.company} initial="hidden" whileInView="show" viewport={{once:true}} variants={reveal}><div className="exp-date">{item.period}</div><div className="exp-main"><h3>{item.company}</h3><p className="exp-role">{item.role}</p><p>{item.description}</p></div><div className="exp-type">{index===0?"PROFESSIONAL":index===1?"LEADERSHIP":"COMMUNITY"}<br/>EXPERIENCE</div></motion.div>)}
     </section>
     <section className="work section-wrap" id="work">
       <div className="section-label"><span>03 / SELECTED WORK</span><span>A FEW STORIES, NOT JUST POSTS</span></div>
@@ -89,7 +99,7 @@ function App() {
     </section>
     <section className="expertise section-wrap">
       <div className="section-label"><span>04 / EXPERTISE</span><span>WHAT I BRING TO THE TABLE</span></div>
-      <div className="expertise-grid"><h2>Clarity in<br/><em>every layer.</em></h2><div className="expertise-items"><div><span>01</span><h3>Account Management</h3><p>Client communication · Briefing · Coordination · Relationship building</p></div><div><span>02</span><h3>Marketing Strategy</h3><p>Brand positioning · Content strategy · Content pillars · Planning</p></div><div><span>03</span><h3>Creative & Content</h3><p>Copywriting · Creative direction · Campaign coordination · Production follow-up</p></div></div></div>
+      <div className="expertise-grid"><h2>Clarity in<br/><em>every layer.</em></h2><div className="expertise-items">{[...new Set(cmsSkills.map(s=>s.category))].map((category,index)=><div key={category}><span>{String(index+1).padStart(2,"0")}</span><h3>{category}</h3><p>{cmsSkills.filter(s=>s.category===category).map(s=>s.name).join(" · ")}</p></div>)}</div></div>
     </section>
     <section className="education section-wrap"><div className="section-label"><span>05 / EDUCATION</span><span>FOUNDATION</span></div><div className="education-row"><h3>Canadian International College</h3><div><p>Business Administration</p><span>GRADE: VERY GOOD</span></div></div></section>
     <section className="contact section-wrap" id="contact"><div className="section-label"><span>06 / CONTACT</span><span>HAVE A GOOD ONE IN MIND?</span></div><p className="contact-kicker">LET'S MAKE IT MATTER.</p><h2>Have a project?<br/><em>Let's talk.</em></h2><a className="contact-mail" href="mailto:hello@shadymagdy.com">GET IN TOUCH <ArrowUpRight/></a><div className="contact-bottom"><span>SHADY MAGDY · MARKETING & ACCOUNT MANAGEMENT</span><div><a href="https://www.linkedin.com/" target="_blank" rel="noreferrer">LINKEDIN <MoveUpRight size={13}/></a><a href="https://www.instagram.com/" target="_blank" rel="noreferrer">INSTAGRAM <MoveUpRight size={13}/></a></div></div></section>
