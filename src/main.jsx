@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { motion } from "framer-motion";
 import { ArrowDownRight, ArrowUpRight, ArrowRight, Menu, X, Instagram, Linkedin, Mail, MoveUpRight } from "lucide-react";
 import "./index.css";
+import Admin from "./Admin";
 
 const projects = [
   { n: "01", name: "SOLVAR", type: "Automotive Care · Content Strategy", desc: "Building a clearer product story through benefit-led content and a consistent brand voice.", tags: ["Content Strategy", "Copywriting", "Account Management"], tone: "red" },
@@ -13,6 +14,7 @@ const projects = [
 
 const reveal = { hidden: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0, transition: { duration: .7, ease: [.22,1,.36,1] } } };
 function App() {
+  if (window.location.pathname === "/admin" || window.location.pathname.startsWith("/admin/")) return <Admin />;
   const [menu, setMenu] = React.useState(false);
   const [active, setActive] = React.useState("home");
   React.useEffect(() => {
