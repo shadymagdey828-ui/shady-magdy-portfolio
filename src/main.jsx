@@ -31,6 +31,24 @@ const caseStudies = {
     execution: "Created structured Arabic content translating technical details into clear benefits. Supplied examples cover loading-dock solutions, sandwich panels, cold-room installations, project visualisation and the company's service scope.",
     role: "Account management and client communication, marketing strategy, content strategy and planning, creative concept development, copywriting, creative direction and execution coordination.",
     deliverables: ["B2B content direction", "Arabic technical-to-benefit copywriting", "Service and solution explainers", "Creative execution coordination"]
+  },
+  "BLACK & WHITE": {
+    category: "Consumer products · Home appliances",
+    overview: "Product communication and social content for Black & White Capital, presenting home and kitchen appliances through clear benefits, practical use cases and customer-facing offers.",
+    challenge: "Make product content useful at a glance: customers need to understand what the product does, why it is different and what to do next.",
+    strategy: "Use product-led messaging that translates specifications into everyday value, supported by clear offer details, warranty and return information where relevant.",
+    execution: "Developed Arabic product captions and content angles for items including espresso machines, air fryers, stand mixers and drinkware. Messaging examples highlighted the two-year warranty, 14-day return policy and a direct enquiry prompt.",
+    role: "Account management, client communication, content planning, Arabic copywriting and coordination of creative content at NXTEP Digital Solutions.",
+    deliverables: ["Product-focused Arabic captions", "Benefit-led content angles", "Offer and policy communication", "Creative content coordination"]
+  },
+  "SOLID TRADE": {
+    category: "Prosthetics · Healthcare solutions",
+    overview: "Brand communication for a specialised prosthetics provider, helping audiences understand a focused healthcare category through clear and respectful messaging.",
+    challenge: "Communicate a specialised product and service category in a way that is understandable, credible and centred on the needs of the people seeking solutions.",
+    strategy: "Keep the communication focused on category clarity, practical information and trust, avoiding vague claims or unsupported promises.",
+    execution: "Structured the brand's communication around prosthetics and healthcare solutions, with content planning and messaging designed to make the category and offering easier to understand.",
+    role: "Account management, client communication, content strategy and planning, copywriting and creative execution coordination at NXTEP Digital Solutions.",
+    deliverables: ["Category-focused brand messaging", "Content planning", "Arabic copywriting", "Creative execution coordination"]
   }
 };
 
