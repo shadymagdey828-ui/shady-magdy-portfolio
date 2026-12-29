@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://shadymagdey828-ui.github.io/shady-magdy-portfolio/sitemap.xml
