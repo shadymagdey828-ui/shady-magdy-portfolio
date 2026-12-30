@@ -6,6 +6,7 @@ import { ArrowDownRight, ArrowUpRight, ArrowRight, Menu, X, Instagram, Linkedin,
 import "./index.css";
 import Admin from "./Admin";
 import { supabase } from "./lib/supabase";
+import { defaultPageContent } from "./defaultPageContent";
 
 const projects = [
   { n: "01", name: "SOLVAR", type: "Automotive Care · Content Strategy", desc: "Building a clearer product story through benefit-led content and a consistent brand voice.", tags: ["Content Strategy", "Copywriting", "Account Management"], tone: "red" },
@@ -62,11 +63,12 @@ function App() {
   const [active, setActive] = React.useState("home");
   const [expandedProject, setExpandedProject] = React.useState("");
   const [selectedCase, setSelectedCase] = React.useState("");
+  const [pageContent,setPageContent] = React.useState(defaultPageContent);
   const [cmsProjects, setCmsProjects] = React.useState(projects);
   const [cmsCaseStudies, setCmsCaseStudies] = React.useState(caseStudies);
   const [cmsExperience, setCmsExperience] = React.useState([
     {company:"NXTEP Digital Solutions",role:"Account Manager & Marketing Specialist",period:"2025 — PRESENT",description:"Managing client communication and coordinating the marketing process from brief and strategy to content planning and creative execution."},
-    {company:"Enactus · Canadian International College",role:"Head of Media",period:"2022 — 2024",description:"Led media activities and represented CIC in national competitions."},
+    {company:"Enactus · {pc.education.institution}",role:"Head of Media",period:"2022 — 2024",description:"Led media activities and represented CIC in national competitions."},
     {company:"Student Activities",role:"GDG Media Supervisor · CIC SU Marketing Team Head",period:"CIC",description:"Collaborated with student teams on communication, media and marketing initiatives."}
   ]);
   const [sectionVisibility,setSectionVisibility] = React.useState({home:true,about:true,experience:true,work:true,clients:true,expertise:true,education:true,contact:true});
@@ -78,12 +80,15 @@ function App() {
   React.useEffect(() => {
     if (!supabase) return;
     Promise.all([
-      supabase.from("site_content").select("content").eq("content_key","section_visibility").maybeSingle(),
+      supabase.from("site_content").select("content,content_key").in("content_key",["section_visibility","page_content"]),
       supabase.from("projects").select("*").eq("is_published", true).order("sort_order"),
       supabase.from("experience").select("*").eq("is_published", true).order("sort_order"),
       supabase.from("skills").select("*").eq("is_published", true).order("sort_order")
-    ]).then(([visibilityResult, projectResult, experienceResult, skillResult]) => {
-      if (visibilityResult.data?.content) setSectionVisibility(v=>({...v,...visibilityResult.data.content}));
+    ]).then(([siteContentResult, projectResult, experienceResult, skillResult]) => {
+      const visibilityResult=siteContentResult.data?.find(row=>row.content_key==="section_visibility");
+      const pageResult=siteContentResult.data?.find(row=>row.content_key==="page_content");
+      if (visibilityResult?.content) setSectionVisibility(v=>({...v,...visibilityResult.content}));
+      if (pageResult?.content) setPageContent({...defaultPageContent,...pageResult.content});
       if (projectResult.data?.length) { setCmsProjects(projectResult.data.map((item,index) => ({
         n: String(index + 1).padStart(2,"0"), name: item.client_name, type: item.industry || item.title,
         desc: item.summary || "", tags: item.role ? [item.role] : ["Marketing Strategy"],
@@ -102,6 +107,7 @@ function App() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+  const pc = pageContent;
   const allLinks = [["home","Home"],["about","About"],["experience","Experience"],["work","Selected Work"],["clients","Clients"],["contact","Contact"]];
   const links = allLinks.filter(([id])=>sectionVisibility[id]);
   const visible = id => sectionVisibility[id] !== false;
@@ -115,30 +121,30 @@ function App() {
     {menu && <div className="mobile-menu">{links.map(([id,label])=><a onClick={()=>setMenu(false)} href={`#${id}`} key={id}>{label}</a>)}</div>}
     {selectedCase==="AL FAROUK"&&<motion.div className="case-page alfarouk-case" initial={{opacity:0}} animate={{opacity:1}}><div className="alfarouk-nav"><button onClick={()=>setSelectedCase("")}>← BACK TO SELECTED WORK</button><span>ALFAROUK <b>ALPHA Z</b></span><span>CASE STUDY / 02</span></div><section className="alfarouk-hero"><div className="alfarouk-hero-copy"><span className="alfarouk-eyebrow">INDUSTRIAL REFRIGERATION · B2B MARKETING</span><h2>BUILT FOR<br/><em>THE COLD.</em><br/>READY FOR BUSINESS.</h2><p>Turning complex industrial cooling services into clear communication that helps businesses understand the solution behind every project.</p><div className="alfarouk-meta"><span>BRAND <b>ALFAROUK ALPHA Z</b></span><span>AGENCY <b>NXTEP DIGITAL SOLUTIONS</b></span><span>MY ROLE <b>ACCOUNT MANAGER & MARKETING SPECIALIST</b></span></div></div><div className="alfarouk-hero-art"><img src="https://amp-acc-b4ef3e623188-shady-portfolio-assets-1cc5f061.cdn.ample.computer/case-studies/alfarouk/post-004.jpg" alt="Alfarouk industrial refrigeration brand visual"/></div></section><section className="alfarouk-story"><div className="alfarouk-head"><span>01 / THE PROJECT</span><h3>Technical expertise,<br/><em>made clear.</em></h3></div><div className="alfarouk-copy"><div><h4>PROJECT OVERVIEW</h4><p>Marketing and content development for an industrial refrigeration company specialising in cold rooms and industrial cooling solutions.</p></div><div><h4>THE COMMUNICATION CHALLENGE</h4><p>Industrial services can be difficult to explain through social content. The communication needed to make the company’s solutions easier to understand while speaking to business owners and decision-makers.</p></div><div><h4>MARKETING APPROACH</h4><p>Translate technical services into clear, engaging content that highlights the practical value of each solution—from cold-room installation and sandwich panels to cooling units, loading docks and project delivery.</p></div><div><h4>MY ROLE & RESPONSIBILITIES</h4><p>Account management and client communication, marketing strategy development, content strategy and planning, creative concept development, content creation and copywriting, creative direction and execution coordination.</p></div></div></section><section className="alfarouk-gallery"><div className="alfarouk-head"><span>02 / CREATIVE EXECUTION</span><h3>Complex solutions.<br/><em>Clear stories.</em></h3></div><p className="alfarouk-gallery-intro">Selected social creatives translating industrial refrigeration services into accessible business-focused messages.</p><div className="alfarouk-grid">{[["post-000.png","PROJECT VISUALISATION","Helping clients picture the project before implementation."],["post-001.jpg","LOADING DOCK SOLUTIONS","Connecting loading efficiency with smoother daily operations."],["post-002.jpg","TEMPERATURE CONTROL","Explaining the importance of stable temperature environments."],["post-003.jpg","INDUSTRIAL COOLING","Showcasing complete industrial refrigeration solutions."],["post-004.jpg","BRAND POSITIONING","Building confidence through a clear, solution-led brand message."],["post-005.jpg","COLD ROOM INSTALLATION","Presenting installation services and project capability."],["post-006.jpg","COLD ROOM SYSTEMS","Highlighting cold-room solutions for business requirements."],["post-007.jpg","REFRIGERATION UNITS","Communicating the role of cooling units in a complete system."],["post-008.jpg","DOORS & ACCESSORIES","Showing supporting components and accessories for cold rooms."],["post-009.jpg","HANGARS & PROJECTS","Presenting industrial structures and project-scale solutions."]].map(([file,title,caption],i)=><article className="alfarouk-card" key={file}><div className="alfarouk-image"><img src={`https://amp-acc-b4ef3e623188-shady-portfolio-assets-1cc5f061.cdn.ample.computer/case-studies/alfarouk/${file}`} alt={`Alfarouk ${title} social media creative`} loading="lazy"/></div><div className="alfarouk-card-copy"><span>CREATIVE / {String(i+1).padStart(2,"0")}</span><h4>{title}</h4><p>{caption}</p></div></article>)}</div></section><section className="alfarouk-outro"><span>03 / MY CONTRIBUTION</span><h3>Making technical<br/><em>communication work.</em></h3><p>Account management · Client communication · Marketing strategy · Content strategy & planning · Creative concepts · Copywriting · Creative direction · Execution coordination.</p><button onClick={()=>setSelectedCase("")}>BACK TO ALL SELECTED WORK ↗</button></section></motion.div>}{selectedCase==="SOLVAR"&&<motion.div className="case-page solvar-case" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}><div className="solvar-nav"><button onClick={()=>setSelectedCase("")}>← BACK TO SELECTED WORK</button><span>SOLVAR <b>AUTO CARE</b></span><span>CASE STUDY / 01</span></div><section className="solvar-hero"><div className="solvar-hero-copy"><span className="solvar-eyebrow">AUTOMOTIVE CARE · CREATIVE CAMPAIGN</span><h2>READY FOR<br/><em>EVERY</em> CHALLENGE.</h2><p>A Formula 1-inspired campaign direction that turns car care into a story of precision, protection and performance.</p><div className="solvar-hero-meta"><span>BRAND <b>SOLVAR</b></span><span>AGENCY <b>NXTEP DIGITAL SOLUTIONS</b></span><span>MY ROLE <b>ACCOUNT MANAGER & MARKETING SPECIALIST</b></span></div></div><div className="solvar-hero-art"><img src="https://amp-acc-b4ef3e623188-shady-portfolio-assets-1cc5f061.cdn.ample.computer/case-studies/solvar/post-000.png" alt="SOLVAR Formula 1 inspired campaign visual"/></div></section><section className="solvar-story"><div className="solvar-section-head"><span>01 / THE PROJECT</span><h3>More than a product.<br/><em>A pit crew for your car.</em></h3></div><div className="solvar-story-copy"><div><h4>THE OVERVIEW</h4><p>Creative campaigns and content development for SOLVAR’s automotive-care products. The goal was to showcase the range through ideas that feel energetic, memorable and connected to real driving conditions.</p></div><div><h4>THE CHALLENGE</h4><p>Present multiple car-care products without falling into repetitive catalogue-style posts. Each piece needed to make the product benefit easy to understand and give the audience a reason to care.</p></div><div><h4>THE CAMPAIGN IDEA</h4><p>Inspired by Formula 1, the direction focused on speed, precision and performance. The Pit Stop concept positioned SOLVAR as the team that protects your car from dust, rain and demanding road conditions—keeping it ready for every challenge.</p></div><div><h4>MY ROLE & RESPONSIBILITIES</h4><p>Developing creative campaign concepts, strategic content planning, defining creative direction, developing marketing content and coordinating campaign execution.</p></div></div></section><section className="solvar-posts"><div className="solvar-section-head"><span>02 / CREATIVE EXECUTION</span><h3>From campaign idea<br/>to <em>real content.</em></h3></div><p className="solvar-posts-intro">A selection of the social posts created for the campaign, showing how the visual direction and product messaging were carried across the range.</p><div className="solvar-post-grid">{[["post-000.png","MASTER BUNDLE","The F1-inspired campaign visual introducing the complete car-care team."],["post-001.png","PIT STOP CONCEPT","A dynamic creative translating the pit-stop idea into a car-care story."],["post-002.jpg","TIRE SHINE","Product benefit communication focused on shine and lasting care."],["post-003.jpg","HYDRO SHIELD PRO","Highlighting protection and a high-gloss finish."],["post-004.jpg","SNOW FOAM SHAMPOO WAX","Combining cleaning, foam and shine in one product story."],["post-005.jpg","CAMPAIGN VISUAL","A bold creative angle built around the campaign’s racing-inspired identity."]].map(([file,title,caption],i)=><article className="solvar-post-card" key={file}><div className="solvar-post-image"><img src={`https://amp-acc-b4ef3e623188-shady-portfolio-assets-1cc5f061.cdn.ample.computer/case-studies/solvar/${file}`} alt={`SOLVAR ${title} social media post`} loading="lazy"/></div><div className="solvar-post-caption"><span>POST / {String(i+1).padStart(2,"0")}</span><h4>{title}</h4><p>{caption}</p></div></article>)}</div></section><section className="solvar-outro"><span>03 / MY CONTRIBUTION</span><h3>Strategy with a<br/><em>creative point of view.</em></h3><p>Campaign concept development · Strategic content planning · Creative direction · Marketing copy · Creative execution coordination.</p><button onClick={()=>setSelectedCase("")}>BACK TO ALL SELECTED WORK ↗</button></section></motion.div>}
     {visible("home") && <section className="hero section-wrap hero-redesign" id="home">
-      <div className="hero-top"><span className="eyebrow"><i/> AVAILABLE FOR ACCOUNT MANAGEMENT & MARKETING OPPORTUNITIES</span><span className="hero-index">PERSONAL PORTFOLIO / 2026</span></div>
+      <div className="hero-top"><span className="eyebrow"><i/> {pc.hero.availability}</span><span className="hero-index">{pc.hero.index}</span></div>
       <div className="hero-redesign-main">
         <motion.div className="hero-redesign-copy" initial="hidden" animate="show" variants={{show:{transition:{staggerChildren:.12}}}}>
-          <motion.p variants={reveal} className="hero-redesign-kicker">HI, I'M</motion.p>
-          <motion.h1 variants={reveal}>SHADY<br/><em>MAGDY</em></motion.h1>
-          <motion.p variants={reveal} className="hero-redesign-role">ACCOUNT MANAGER <b>&</b> MARKETING SPECIALIST</motion.p>
-          <motion.p variants={reveal} className="hero-redesign-summary">I build brands through strategic thinking, creative ideas, and effective execution — connecting business goals with meaningful communication.</motion.p>
-          <motion.div variants={reveal} className="hero-redesign-actions"><a className="hero-red-primary" href="#work">EXPLORE MY WORK <ArrowUpRight/></a><a className="hero-red-secondary" href="#about">MORE ABOUT ME</a></motion.div>
+          <motion.p variants={reveal} className="hero-redesign-kicker">{pc.hero.kicker}</motion.p>
+          <motion.h1 variants={reveal}>{pc.hero.firstName}<br/><em>{pc.hero.lastName}</em></motion.h1>
+          <motion.p variants={reveal} className="hero-redesign-role">{pc.hero.role}</motion.p>
+          <motion.p variants={reveal} className="hero-redesign-summary">{pc.hero.summary}</motion.p>
+          <motion.div variants={reveal} className="hero-redesign-actions"><a className="hero-red-primary" href="#work">{pc.hero.primaryButton} <ArrowUpRight/></a><a className="hero-red-secondary" href="#about">{pc.hero.secondaryButton}</a></motion.div>
         </motion.div>
         <motion.div className="hero-red-visual" initial={{opacity:0,x:25}} animate={{opacity:1,x:0}} transition={{duration:.8,delay:.2}} aria-label="Shady Magdy visual identity">
           <div className="hero-red-diagonal"/><div className="hero-red-ghost">SM</div><div className="hero-red-monogram">SM<span>.</span></div><div className="hero-red-caption"><span>STRATEGY / CREATIVE / EXECUTION</span><b>SHADY MAGDY</b></div>
         </motion.div>
       </div>
-      <div className="hero-red-stats"><div><strong>18<span>+</span></strong><small>BRANDS I'VE WORKED WITH</small></div><div><strong>11<span>+</span></strong><small>INDUSTRIES</small></div><div><strong>3</strong><small>CORE DISCIPLINES</small></div></div>
+      <div className="hero-red-stats"><div><strong>{pc.hero.statOne}</strong><small>{pc.hero.statOneLabel}</small></div><div><strong>{pc.hero.statTwo}</strong><small>{pc.hero.statTwoLabel}</small></div><div><strong>{pc.hero.statThree}</strong><small>{pc.hero.statThreeLabel}</small></div></div>
       <div className="hero-foot"><span>ACCOUNT MANAGEMENT · MARKETING STRATEGY · CONTENT</span><span>SCROLL TO EXPLORE ↓</span></div>
     </section>}
     {visible("about") && <section className="about section-wrap" id="about">
-      <div className="section-label"><span>01 / ABOUT</span><span>THE PERSON BEHIND THE PROCESS</span></div>
+      <div className="section-label"><span>{pc.about.eyebrow}</span><span>{pc.about.subheading}</span></div>
       <div className="about-grid">
-        <motion.h2 initial="hidden" whileInView="show" viewport={{once:true}} variants={reveal}>Good marketing<br/>starts with <em>understanding.</em></motion.h2>
+        <motion.h2 initial="hidden" whileInView="show" viewport={{once:true}} variants={reveal}>{pc.about.heading}</motion.h2>
         <motion.div initial="hidden" whileInView="show" viewport={{once:true}} variants={reveal} className="about-copy">
-          <p className="lead">I'm Shady Magdy — an Account Manager & Marketing Specialist focused on making brands clearer, more consistent and more meaningful.</p>
-          <p>I work at the intersection of client relationships, marketing strategy and creative content. From the first brief to the final execution, I help translate business objectives into communication people can connect with.</p>
-          <div className="facts"><div><strong>18<span>+</span></strong><small>BRANDS WORKED WITH</small></div><div><strong>3</strong><small>CORE DISCIPLINES</small></div><div><strong>360°</strong><small>PROJECT INVOLVEMENT</small></div></div>
+          <p className="lead">{pc.about.lead}</p>
+          <p>{pc.about.body}</p>
+          <div className="facts"><div><strong>{pc.about.factOne}</strong><small></small></div><div><strong>{pc.about.factTwo}</strong><small></small></div><div><strong>{pc.about.factThree}</strong><small></small></div></div>
         </motion.div>
       </div>
     </section>}
@@ -147,15 +153,15 @@ function App() {
       {cmsExperience.map((item,index)=><motion.div className="experience-row" key={item.id || item.company} initial="hidden" whileInView="show" viewport={{once:true}} variants={reveal}><div className="exp-date">{item.period}</div><div className="exp-main"><h3>{item.company}</h3><p className="exp-role">{item.role}</p><p>{item.description}</p></div><div className="exp-type">{index===0?"PROFESSIONAL":index===1?"LEADERSHIP":"COMMUNITY"}<br/>EXPERIENCE</div></motion.div>)}
     </section>}
     {visible("work") && <section className="work section-wrap" id="work">
-      <div className="section-label"><span>03 / SELECTED WORK</span><span>A FEW STORIES, NOT JUST POSTS</span></div>
-      <div className="work-heading"><h2>Work with<br/><em>intention.</em></h2><p>A selection of brand experiences shaped through strategy, content direction and close collaboration.</p></div>
+      <div className="section-label"><span>{pc.work.eyebrow}</span><span>{pc.work.subheading}</span></div>
+      <div className="work-heading"><h2>{pc.work.heading}</h2><p>{pc.work.intro}</p></div>
       <div className="project-list">
         {cmsProjects.map((p) => {
           const detail = cmsCaseStudies[p.name] || caseStudies[p.name];
           const isOpen = expandedProject === p.name;
           return (
             <article className="project" key={p.n}>
-              <div className={"project-visual " + p.tone}>
+              <div className={"project-visual " + p.tone}>{p.cover && <img className="project-cover-image" src={p.cover} alt={p.name} loading="lazy" /> }
                 <span className="visual-no">{p.n} / CASE</span>
                 <div className="visual-orbit" />
                 <div className="visual-name">{p.name}<sup>®</sup></div>
@@ -205,15 +211,16 @@ function App() {
           );
         })}
       </div>
-      <p className="work-note">Case studies are based on the supplied portfolio material. No unverified performance metrics or sales results have been added.</p>
+      <p className="work-note">{pc.work.note}</p>
     </section>}
-    {visible("clients") && <section className="clients section-wrap" id="clients"><div className="section-label"><span>04 / CLIENTS & BRANDS</span><span>BRANDS ACROSS DIFFERENT INDUSTRIES</span></div><div className="clients-heading"><h2>Good work is<br/><em>built together.</em></h2><p>A selection of organisations and brands represented in the supplied portfolio.</p></div><div className="client-logo-grid">{[["BLACK & WHITE","black-and-white.jpg"],["CUC","cuc.jpg"],["SOLID TRADE","solid-trade.jpg"],["SOLVAR","solvar.jpg"],["H.I.T.H","hith.jpg"],["INVACARE","invacare.png"],["WAZIDI RESORT","wazidi-resort.jpg"],["MMA DOOR","mma-door.jpg"],["AL FAROUK ALPHA Z","al-farouk-alpha-z.jpg"],["CLIENT BRAND","client-brand-mark.jpg"],["NXTEP","nxtep.jpg"],["MAGICLEEN","magicleen.jpg"],["NEXT TRAVEL","next-travel.jpg"],["MR. SHINE","mr-shine.jpg"],["BETCO","betco.jpg"],["SAFQAT ONLINE STORE","safqat-online-store.jpg"],["QUEEN TOYA","queen-toya.jpg"],["PARMA FOODS","parma-foods.png"]].map(([name,file])=><div className="client-logo-card" key={file}><div className="client-logo-image"><img src={`https://amp-acc-b4ef3e623188-shady-portfolio-assets-1cc5f061.cdn.ample.computer/client-logos/${file}`} alt={`${name} logo`} loading="lazy" /></div><span>{name}</span></div>)}</div><p className="client-logo-caption">18 selected brands · Individual logo assets extracted from the supplied portfolio PDF</p></section>}
+    {visible("clients") && <section className="clients section-wrap" id="clients"><div className="section-label"><span>{pc.clients.eyebrow}</span><span>{pc.clients.subheading}</span></div><div className="clients-heading"><h2>{pc.clients.heading}</h2><p>{pc.clients.intro}</p></div><div className="client-logo-grid">{(pc.clients.logos || []).map((item,index)=><div className="client-logo-card" key={item.image || index}><div className="client-logo-image">{item.image && <img src={item.image} alt={(item.name || "Client")+" logo"} loading="lazy" />}</div><span>{item.name}</span></div>)}</div><p className="client-logo-caption">{pc.clients.caption}</p></section>}
+    {(pc.customSections || []).filter(s=>s.visible !== false).map((section,index)=><section className="custom-content-section section-wrap" key={section.id || index}><div className="section-label"><span>{section.eyebrow || "CUSTOM / "+String(index+1).padStart(2,"0")}</span></div><h2>{section.title}</h2>{section.body && <p>{section.body}</p>}{section.image && <img src={section.image} alt={section.title || "Portfolio visual"} loading="lazy"/>}</section>)}
     {visible("expertise") && <section className="expertise section-wrap">
       <div className="section-label"><span>05 / EXPERTISE</span><span>WHAT I BRING TO THE TABLE</span></div>
       <div className="expertise-grid"><h2>Clarity in<br/><em>every layer.</em></h2><div className="expertise-items">{[...new Set(cmsSkills.map(s=>s.category))].map((category,index)=><div key={category}><span>{String(index+1).padStart(2,"0")}</span><h3>{category}</h3><p>{cmsSkills.filter(s=>s.category===category).map(s=>s.name).join(" · ")}</p></div>)}</div></div>
     </section>}
-    {visible("education") && <section className="education section-wrap"><div className="section-label"><span>06 / EDUCATION</span><span>FOUNDATION</span></div><div className="education-row"><h3>Canadian International College</h3><div><p>Business Administration</p><span>GRADE: VERY GOOD</span></div></div></section>}
-    {visible("contact") && <section className="contact section-wrap" id="contact"><div className="section-label"><span>07 / CONTACT</span><span>HAVE A GOOD ONE IN MIND?</span></div><p className="contact-kicker">LET'S MAKE IT MATTER.</p><h2>Have a project?<br/><em>Let's talk.</em></h2><a className="contact-mail" href="mailto:hello@shadymagdy.com">GET IN TOUCH <ArrowUpRight/></a><div className="contact-bottom"><span>SHADY MAGDY · MARKETING & ACCOUNT MANAGEMENT</span><div><a href="https://www.linkedin.com/" target="_blank" rel="noreferrer">LINKEDIN <MoveUpRight size={13}/></a><a href="https://www.instagram.com/" target="_blank" rel="noreferrer">INSTAGRAM <MoveUpRight size={13}/></a></div></div></section>}
+    {visible("education") && <section className="education section-wrap"><div className="section-label"><span>{pc.education.eyebrow}</span><span>{pc.education.subheading}</span></div><div className="education-row"><h3>Canadian International College</h3><div><p>{pc.education.degree}</p><span>{pc.education.grade}</span></div></div></section>}
+    {visible("contact") && <section className="contact section-wrap" id="contact"><div className="section-label"><span>{pc.contact.eyebrow}</span><span>{pc.contact.subheading}</span></div><p className="contact-kicker">{pc.contact.kicker}</p><h2>{pc.contact.heading}</h2><a className="contact-mail" href="mailto:{pc.contact.email}">{pc.contact.button} <ArrowUpRight/></a><div className="contact-bottom"><span>SHADY MAGDY · MARKETING & ACCOUNT MANAGEMENT</span><div><a href="{pc.contact.linkedin}" target="_blank" rel="noreferrer">LINKEDIN <MoveUpRight size={13}/></a><a href="{pc.contact.instagram}" target="_blank" rel="noreferrer">INSTAGRAM <MoveUpRight size={13}/></a></div></div></section>}
     <footer><span>© 2026 SHADY MAGDY</span><span>BUILT WITH INTENTION.</span><a href="#home">BACK TO TOP ↑</a></footer>
   </main>;
 }
