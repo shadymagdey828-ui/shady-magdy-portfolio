@@ -12,7 +12,24 @@ const emptySkill = {category:"",name:"",sort_order:0,is_published:true};
 
 
 function ContentEditor({value,onChange}) {
-  const update=(obj,key,next)=>onChange({...obj,[key]:next});
+  const [uploading,setUploading]=React.useState(false);
+  const [uploadError,setUploadError]=React.useState("");
+  async function uploadImage(file,onUploaded){
+    if(!file)return;
+    if(!file.type.startsWith("image/")){setUploadError("Choose an image file.");return;}
+    if(file.size>10*1024*1024){setUploadError("Image must be 10 MB or smaller.");return;}
+    if(!supabase){setUploadError("Storage is not configured.");return;}
+    setUploading(true);setUploadError("");
+    try{
+      const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
+      const path=`hero-content/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+      const {error}=await supabase.storage.from("case-study-images").upload(path,file,{cacheControl:"31536000",upsert:false,contentType:file.type});
+      if(error)throw error;
+      const {data}=supabase.storage.from("case-study-images").getPublicUrl(path);
+      onUploaded(data.publicUrl);
+    }catch(e){setUploadError(e.message||"Image upload failed.");}
+    finally{setUploading(false);}
+  }
   const labelize=(key)=>String(key).replace(/([A-Z])/g," $1").replace(/[_-]/g," ").replace(/^./,s=>s.toUpperCase());
   const addValue=(arr)=>arr.length && typeof arr[0]==="object" && arr[0]!==null ? Object.fromEntries(Object.keys(arr[0]).map(k=>[k,""])) : (label==="customSections" ? {id:"",eyebrow:"",title:"",body:"",image:"",visible:true} : "");
   const render=(val,path,label)=>{
@@ -20,7 +37,8 @@ function ContentEditor({value,onChange}) {
     if(val && typeof val==="object") return <fieldset className="content-object" key={path}><legend>{labelize(label)}</legend><div className="content-object-grid">{Object.entries(val).map(([key,child])=><div className={typeof child==="string" && child.length>95 ? "content-field wide":"content-field"} key={key}>{render(child,path+"."+key,key)}</div>)}</div></fieldset>;
     const imageLike=/image|photo|logo/i.test(label);
     const long=typeof val==="string" && (val.length>95 || /summary|body|description|intro|heading|caption|overview|lead|note/i.test(label));
-    return <label className="content-leaf" key={path}>{labelize(label)}{long?<textarea rows={3} value={val??""} onChange={e=>onChange(e.target.value)}/>:<input type="text" value={val??""} placeholder={imageLike?"Paste image URL here":""} onChange={e=>onChange(e.target.value)}/>}</label>;
+    if(imageLike) return <div className="content-leaf content-image-leaf" key={path}><span>{labelize(label)}</span><div style={{display:"flex",gap:10,alignItems:"center",flexWrap:"wrap",marginTop:8}}><label className="admin-btn" style={{cursor:"pointer"}}>{uploading?"Uploading…":"Choose image"}<input type="file" accept="image/*" disabled={uploading} style={{display:"none"}} onChange={e=>{uploadImage(e.target.files?.[0],onChange);e.target.value="";}}/></label><small>JPG, PNG or WEBP · max 10 MB</small></div><input type="text" value={val??""} placeholder="Or paste image URL" onChange={e=>onChange(e.target.value)}/>{val&&<div style={{marginTop:10}}><img src={val} alt="Image preview" style={{display:"block",width:"min(100%,360px)",maxHeight:220,objectFit:"contain",borderRadius:8,background:"#17171b"}}/><button type="button" className="admin-btn" style={{marginTop:8}} onClick={()=>onChange("")}>Remove image</button></div>}{uploadError&&<small style={{display:"block",color:"#ff7373",marginTop:6}}>{uploadError}</small>}</div>;
+    return <label className="content-leaf" key={path}>{labelize(label)}{long?<textarea rows={3} value={val??""} onChange={e=>onChange(e.target.value)}/>:<input type="text" value={val??""} onChange={e=>onChange(e.target.value)}/>}</label>;
   };
   if(Array.isArray(value)|| (value && typeof value==="object")) return render(value,"root","Website");
   return null;
