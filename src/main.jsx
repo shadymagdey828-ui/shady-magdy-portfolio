@@ -144,7 +144,7 @@ function App() {
         <motion.div initial="hidden" whileInView="show" viewport={{once:true}} variants={reveal} className="about-copy">
           <p className="lead">{pc.about.lead}</p>
           <p>{pc.about.body}</p>
-          <div className="facts"><div><strong>{pc.about.factOne}</strong><small></small></div><div><strong>{pc.about.factTwo}</strong><small></small></div><div><strong>{pc.about.factThree}</strong><small></small></div></div>
+          <div className="facts"><div><strong>{pc.about.factOne}</strong></div><div><strong>{pc.about.factTwo}</strong></div><div><strong>{pc.about.factThree}</strong></div></div>{pc.about.image && <img className="about-content-image" src={pc.about.image} alt="About Shady" loading="lazy"/>}
         </motion.div>
       </div>
     </section>}
