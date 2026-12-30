@@ -12,7 +12,7 @@ const emptySkill = {category:"",name:"",sort_order:0,is_published:true};
 function ContentEditor({value,onChange}) {
   const update=(obj,key,next)=>onChange({...obj,[key]:next});
   const labelize=(key)=>String(key).replace(/([A-Z])/g," $1").replace(/[_-]/g," ").replace(/^./,s=>s.toUpperCase());
-  const addValue=(arr)=>arr.length && typeof arr[0]==="object" && arr[0]!==null ? Object.fromEntries(Object.keys(arr[0]).map(k=>[k,""])) : "";
+  const addValue=(arr)=>arr.length && typeof arr[0]==="object" && arr[0]!==null ? Object.fromEntries(Object.keys(arr[0]).map(k=>[k,""])) : (label==="customSections" ? {id:"",eyebrow:"",title:"",body:"",image:"",visible:true} : "");
   const render=(val,path,label)=>{
     if(Array.isArray(val)) return <section className="content-array" key={path}><div className="content-node-head"><h3>{labelize(label)}</h3><button type="button" onClick={()=>onChange([...val,addValue(val)])}>+ Add item</button></div>{val.map((item,i)=><div className="content-array-item" key={i}><div className="content-node-head"><strong>{labelize(label)} #{i+1}</strong><button type="button" className="danger" onClick={()=>onChange(val.filter((_,j)=>j!==i))}>Remove</button></div><ContentEditor value={item} onChange={next=>onChange(val.map((v,j)=>j===i?next:v))}/></div>)}</section>;
     if(val && typeof val==="object") return <fieldset className="content-object" key={path}><legend>{labelize(label)}</legend><div className="content-object-grid">{Object.entries(val).map(([key,child])=><div className={typeof child==="string" && child.length>95 ? "content-field wide":"content-field"} key={key}>{render(child,path+"."+key,key)}</div>)}</div></fieldset>;
