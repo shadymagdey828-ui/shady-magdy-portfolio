@@ -172,3 +172,13 @@
   filter:drop-shadow(0 18px 24px rgba(0,0,0,.38));
 }
 .hero-red-visual:has(.hero-personal-image) .hero-red-caption{z-index:4}
+
+
+/* Final portrait layering fix: all red ornaments stay behind the uploaded photo. */
+.hero-red-visual:has(.hero-personal-image){position:relative;isolation:isolate;}
+.hero-red-visual:has(.hero-personal-image)::before,
+.hero-red-visual:has(.hero-personal-image)::after{z-index:0!important;}
+.hero-red-visual:has(.hero-personal-image) .hero-red-diagonal,
+.hero-red-visual:has(.hero-personal-image) .hero-red-ghost{z-index:0!important;}
+.hero-red-visual:has(.hero-personal-image) .hero-personal-image{position:absolute!important;z-index:10!important;}
+.hero-red-visual:has(.hero-personal-image) .hero-red-caption{position:absolute;z-index:20!important;}
