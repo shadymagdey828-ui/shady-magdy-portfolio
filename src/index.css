@@ -144,3 +144,30 @@
 @media(min-width:801px) and (max-width:1100px){.hero-redesign-main{grid-template-columns:minmax(0,1fr) minmax(330px,.9fr);gap:32px;min-height:560px}.hero-redesign-copy h1{font-size:clamp(68px,8vw,96px)}.hero-red-visual{height:500px}.hero-red-stats>div{padding:0 18px}}
 @media(max-width:800px){.hero-redesign{padding-top:100px;padding-bottom:22px}.hero-redesign-main{grid-template-columns:1fr;gap:34px;min-height:0;padding:30px 0 34px}.hero-redesign-copy{padding:10px 0}.hero-redesign-copy h1{font-size:clamp(68px,15vw,112px)}.hero-redesign-role{margin-top:25px}.hero-red-visual{height:clamp(430px,112vw,560px);max-width:none;width:100%;justify-self:stretch}.hero-personal-image{padding:16px 8px 44px}.hero-red-caption{left:22px;right:22px;bottom:20px}.hero-red-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-top:20px}.hero-red-stats>div{padding:0 12px}.hero-red-stats strong{font-size:clamp(24px,6vw,34px)}.hero-red-stats small{font-size:7px;letter-spacing:.6px}}
 @media(max-width:420px){.hero-redesign-copy h1{font-size:clamp(58px,14.5vw,76px)}.hero-redesign-kicker{font-size:8px;letter-spacing:2.4px}.hero-redesign-summary{font-size:11px}.hero-red-visual{height:430px}.hero-red-stats>div{padding:0 8px}.hero-red-stats small{font-size:6px}}
+
+
+/* Portrait sits inside the red hero frame while the signature diagonal remains visible. */
+.hero-red-visual:has(.hero-personal-image){isolation:isolate;overflow:hidden}
+.hero-red-visual:has(.hero-personal-image) .hero-red-diagonal{
+  z-index:0;
+  top:43%;
+  right:-28%;
+  width:145%;
+  height:clamp(90px,12vw,145px);
+  opacity:.96;
+}
+.hero-red-visual:has(.hero-personal-image) .hero-red-ghost{
+  z-index:0;
+  opacity:.7;
+}
+.hero-red-visual .hero-personal-image{
+  z-index:1;
+  inset:20px 5% 42px;
+  width:90%;
+  height:calc(100% - 62px);
+  padding:0;
+  object-fit:contain;
+  object-position:center bottom;
+  filter:drop-shadow(0 18px 24px rgba(0,0,0,.38));
+}
+.hero-red-visual:has(.hero-personal-image) .hero-red-caption{z-index:4}
