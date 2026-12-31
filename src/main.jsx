@@ -8,7 +8,7 @@ import Admin from "./Admin";
 import CaseStudyPage from "./CaseStudyPage";
 import { defaultCasePage } from "./casePageConfig";
 import { supabase } from "./lib/supabase";
-import { defaultPageContent } from "./defaultPageContent";
+import { defaultPageContent, normalizePageContent } from "./defaultPageContent";
 
 const projects = [
   { n: "01", name: "SOLVAR", type: "Automotive Care · Content Strategy", desc: "Building a clearer product story through benefit-led content and a consistent brand voice.", tags: ["Content Strategy", "Copywriting", "Account Management"], tone: "red" },
@@ -90,7 +90,7 @@ function App() {
       const visibilityResult=siteContentResult.data?.find(row=>row.content_key==="section_visibility");
       const pageResult=siteContentResult.data?.find(row=>row.content_key==="page_content");
       if (visibilityResult?.content) setSectionVisibility(v=>({...v,...visibilityResult.content}));
-      if (pageResult?.content) setPageContent({...defaultPageContent,...pageResult.content});
+      if (pageResult?.content) setPageContent(normalizePageContent(pageResult.content));
       if (projectResult.data?.length) { setCmsProjects(projectResult.data.map((item,index) => ({
         n: String(index + 1).padStart(2,"0"), name: item.client_name, type: item.industry || item.title,
         desc: item.summary || "", tags: item.role ? [item.role] : ["Marketing Strategy"],
