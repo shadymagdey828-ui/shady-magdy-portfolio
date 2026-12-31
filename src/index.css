@@ -182,3 +182,19 @@
 .hero-red-visual:has(.hero-personal-image) .hero-red-ghost{z-index:0!important;}
 .hero-red-visual:has(.hero-personal-image) .hero-personal-image{position:absolute!important;z-index:10!important;}
 .hero-red-visual:has(.hero-personal-image) .hero-red-caption{position:absolute;z-index:20!important;}
+
+
+/* v3: enforce portrait/decorative stacking inside the hero visual */
+.hero-red-visual { position:relative; isolation:isolate; }
+.hero-red-visual .hero-red-diagonal,
+.hero-red-visual .hero-red-ghost { position:absolute; z-index:1 !important; pointer-events:none; }
+.hero-red-visual .hero-personal-image {
+  position:absolute !important;
+  z-index:20 !important;
+  display:block;
+  isolation:isolate;
+  transform:translateZ(0);
+}
+.hero-red-visual .hero-red-caption { position:absolute; z-index:30 !important; }
+.hero-red-visual:has(.hero-personal-image)::before,
+.hero-red-visual:has(.hero-personal-image)::after { z-index:0 !important; pointer-events:none; }
