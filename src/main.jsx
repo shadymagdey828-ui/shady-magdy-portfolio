@@ -94,7 +94,7 @@ function App() {
       if (projectResult.data?.length) { setCmsProjects(projectResult.data.map((item,index) => ({
         n: String(index + 1).padStart(2,"0"), name: item.client_name, type: item.industry || item.title,
         desc: item.summary || "", tags: item.role ? [item.role] : ["Marketing Strategy"],
-        tone: ["red","wine","plum","dark"][index % 4], cover: item.cover_image, logo: item.page_config?.nav?.logo || ""
+        tone: ["red","wine","plum","dark"][index % 4], cover: item.cover_image, logo: item.page_config?.nav?.logo || "", coverColor: item.page_config?.coverColor || ""
       }))); setCmsCaseStudies(Object.fromEntries(projectResult.data.map(item => [String(item.client_name || item.title || "").toUpperCase(), {category:item.industry || "", overview:item.summary || "", challenge:item.challenge || "", strategy:item.strategy || "", execution:item.execution || "", role:item.role || "", deliverables:Array.isArray(item.deliverables)?item.deliverables:[], gallery:Array.isArray(item.gallery)?item.gallery:[], page_config:item.page_config && Object.keys(item.page_config).length ? item.page_config : defaultCasePage(item)}]))); }
       if (experienceResult.data?.length) setCmsExperience(experienceResult.data);
       if (skillResult.data?.length) setCmsSkills(skillResult.data);
@@ -164,7 +164,7 @@ function App() {
           const isOpen = expandedProject === p.name;
           return (
             <article className="project" key={p.n}>
-              <div className={"project-visual " + p.tone}>{p.cover && <img className="project-cover-image" src={p.cover} alt={p.name} loading="lazy" /> }
+              <div className={"project-visual " + p.tone} style={p.coverColor?{"--brand-color":p.coverColor}:undefined}>{p.cover && <img className="project-cover-image" src={p.cover} alt={p.name} loading="lazy" /> }
                 <span className="visual-no">{p.n} / CASE</span>
                 <div className="visual-orbit" />
                 {p.logo ? <div className="project-logo-plate"><img className="project-brand-logo" src={p.logo} alt={p.name+" logo"} /></div> : <div className="visual-name">{p.name}<sup>®</sup></div>}
