@@ -14,34 +14,28 @@ const emptySkill = {category:"",name:"",sort_order:0,is_published:true};
 function ContentEditor({value,onChange}) {
   const [uploading,setUploading]=React.useState(false);
   const [uploadError,setUploadError]=React.useState("");
-  async function uploadImage(file,onUploaded){
-    if(!file)return;
-    if(!file.type.startsWith("image/")){setUploadError("Choose an image file.");return;}
-    if(file.size>10*1024*1024){setUploadError("Image must be 10 MB or smaller.");return;}
-    if(!supabase){setUploadError("Storage is not configured.");return;}
-    setUploading(true);setUploadError("");
-    try{
-      const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
-      const path=`hero-content/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-      const {error}=await supabase.storage.from("case-study-images").upload(path,file,{cacheControl:"31536000",upsert:false,contentType:file.type});
-      if(error)throw error;
-      const {data}=supabase.storage.from("case-study-images").getPublicUrl(path);
-      onUploaded(data.publicUrl);
-    }catch(e){setUploadError(e.message||"Image upload failed.");}
-    finally{setUploading(false);}
-  }
-  const labelize=(key)=>String(key).replace(/([A-Z])/g," $1").replace(/[_-]/g," ").replace(/^./,s=>s.toUpperCase());
-  const addValue=(arr,label)=>arr.length && typeof arr[0]==="object" && arr[0]!==null ? Object.fromEntries(Object.keys(arr[0]).map(k=>[k,""])) : (label==="customSections" ? {id:"",eyebrow:"",title:"",body:"",image:"",visible:true} : "");
-  const render=(val,path,label,change=onChange)=>{
-    if(Array.isArray(val)) return <section className="content-array" key={path}><div className="content-node-head"><h3>{labelize(label)}</h3><button type="button" onClick={()=>change([...val,addValue(val,label)])}>+ Add item</button></div>{val.map((item,i)=><div className="content-array-item" key={i}><div className="content-node-head"><strong>{labelize(label)} #{i+1}</strong><button type="button" className="danger" onClick={()=>change(val.filter((_,j)=>j!==i))}>Remove</button></div><ContentEditor value={item} onChange={next=>onChange(val.map((v,j)=>j===i?next:v))}/></div>)}</section>;
-    if(val && typeof val==="object") return <fieldset className="content-object" key={path}><legend>{labelize(label)}</legend><div className="content-object-grid">{Object.entries(val).map(([key,child])=><div className={typeof child==="string" && child.length>95 ? "content-field wide":"content-field"} key={key}>{render(child,path+"."+key,key,next=>change({...val,[key]:next}))}</div>)}</div></fieldset>;
-    const imageLike=/image|photo|logo/i.test(label);
-    const long=typeof val==="string" && (val.length>95 || /summary|body|description|intro|heading|caption|overview|lead|note/i.test(label));
-    if(imageLike) return <div className="content-leaf content-image-leaf" key={path}><span>{labelize(label)}</span><div style={{display:"flex",gap:10,alignItems:"center",flexWrap:"wrap",marginTop:8}}><label className="content-image-picker">{uploading?<><span>Uploading…</span></>:<><ImagePlus size={16}/><span>Add / Change image</span></>}<input type="file" accept="image/*" disabled={uploading} style={{display:"none"}} onChange={e=>{uploadImage(e.target.files?.[0],change);e.target.value="";}}/></label><small>JPG, PNG or WEBP · max 10 MB</small></div><input type="text" value={val??""} placeholder="Or paste image URL" onChange={e=>change(e.target.value)}/>{val&&<div style={{marginTop:10}}><img src={val} alt="Image preview" style={{display:"block",width:"min(100%,360px)",maxHeight:220,objectFit:"contain",borderRadius:8,background:"#17171b"}}/><button type="button" className="admin-btn" style={{marginTop:8}} onClick={()=>change("")}><X size={14}/> Remove image</button></div>}{uploadError&&<small style={{display:"block",color:"#ff7373",marginTop:6}}>{uploadError}</small>}</div>;
-    return <label className="content-leaf" key={path}>{labelize(label)}{long?<textarea rows={3} value={val??""} onChange={e=>onChange(e.target.value)}/>:<input type="text" value={val??""} onChange={e=>onChange(e.target.value)}/>}</label>;
+  const data=normalizePageContent(value);
+  const update=(section,key,next)=>onChange({...data,[section]:{...data[section],[key]:next}});
+  const field=(section,key,wide=false)=>{
+    const val=data[section]?.[key]??"";
+    const imageField=/image|photo|logo/i.test(key);
+    const long=typeof val==="string"&&(val.length>90||/summary|body|description|intro|heading|caption|overview|lead|note/i.test(key));
+    return <label className={"content-leaf"+(wide?" content-field-wide":"")} key={section+"-"+key}>{key.replace(/([A-Z])/g," $1")}
+      {imageField?<><label className="content-image-picker">{uploading?"Uploading…":"＋ Add / Change image"}<input type="file" accept="image/*" disabled={uploading} onChange={async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;if(!file.type.startsWith("image/")||file.size>10*1024*1024){setUploadError("Choose an image up to 10 MB.");return;}setUploading(true);setUploadError("");try{const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");const path="hero-content/"+Date.now()+"."+ext;const {error}=await supabase.storage.from("case-study-images").upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;update(section,key,supabase.storage.from("case-study-images").getPublicUrl(path).data.publicUrl);}catch(err){setUploadError(err.message||"Upload failed.");}finally{setUploading(false);}}}/></label><input value={val} placeholder="Or paste image URL" onChange={e=>update(section,key,e.target.value)}/>{val&&<img className="content-image-preview" src={val} alt="Preview"/>}{uploadError&&<small>{uploadError}</small>}</>:long?<textarea rows={3} value={val} onChange={e=>update(section,key,e.target.value)}/>:<input value={String(val)} onChange={e=>update(section,key,e.target.value)}/>}
+    </label>;
   };
-  if(Array.isArray(value)|| (value && typeof value==="object")) return render(value,"root","Website");
-  return null;
+  const groups=[
+    ["hero","Hero / Home",["availability","index","kicker","firstName","lastName","role","summary","primaryButton","secondaryButton","statOne","statOneLabel","statTwo","statTwoLabel","statThree","statThreeLabel","visualImage"]],
+    ["about","About",["eyebrow","subheading","heading","lead","body","factOne","factTwo","factThree","image"]],
+    ["work","Selected Work intro",["eyebrow","subheading","heading","intro","note"]],
+    ["clients","Clients & Brands",["eyebrow","subheading","heading","intro","caption"]],
+    ["education","Education",["eyebrow","subheading","institution","degree","grade"]],
+    ["contact","Contact",["eyebrow","subheading","kicker","heading","button","email","linkedin","instagram"]]
+  ];
+  return <div className="site-content-editor">{groups.map(([section,title,keys])=><fieldset className="content-object" key={section}><legend>{title}</legend><div className="content-object-grid">{keys.map(k=>field(section,k,["summary","lead","body","intro","note"].includes(k)))}</div></fieldset>)}
+    <fieldset className="content-object"><legend>Client logos</legend>{(data.clients.logos||[]).map((logo,i)=><div className="content-array-item" key={i}><div className="content-node-head"><strong>Logo {i+1}</strong><button type="button" className="danger" onClick={()=>update("clients","logos",data.clients.logos.filter((_,j)=>j!==i))}>Remove</button></div><div className="content-object-grid"><label className="content-leaf">Brand name<input value={logo.name||""} onChange={e=>update("clients","logos",data.clients.logos.map((x,j)=>j===i?{...x,name:e.target.value}:x))}/></label><label className="content-leaf">Logo image URL<input value={logo.image||""} onChange={e=>update("clients","logos",data.clients.logos.map((x,j)=>j===i?{...x,image:e.target.value}:x))}/></label></div></div>)}<button type="button" className="admin-btn" onClick={()=>update("clients","logos",[...(data.clients.logos||[]),{name:"",image:""}])}>＋ Add client logo</button></fieldset>
+    <fieldset className="content-object"><legend>Custom sections</legend>{(data.customSections||[]).map((item,i)=><div className="content-array-item" key={item.id||i}>{["id","eyebrow","title","body","image"].map(k=><label className="content-leaf" key={k}>{k}<input value={item[k]||""} onChange={e=>onChange({...data,customSections:data.customSections.map((x,j)=>j===i?{...x,[k]:e.target.value}:x)})}/></label>)}<button type="button" className="danger" onClick={()=>onChange({...data,customSections:data.customSections.filter((_,j)=>j!==i)})}>Remove</button></div>)}<button type="button" className="admin-btn" onClick={()=>onChange({...data,customSections:[...(data.customSections||[]),{id:"custom-"+Date.now(),eyebrow:"",title:"",body:"",image:"",visible:true}]})}>＋ Add custom section</button></fieldset>
+  </div>;
 }
 
 export default function Admin() {
