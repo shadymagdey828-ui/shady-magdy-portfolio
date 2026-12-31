@@ -2,7 +2,7 @@ import React from "react";
 import { supabase } from "./lib/supabase";
 import { LogOut, Plus, Save, Trash2, BriefcaseBusiness, Layers3, GraduationCap, Eye, EyeOff, PanelsTopLeft, ImagePlus, X } from "lucide-react";
 import "./admin.css";
-import { defaultPageContent } from "./defaultPageContent";
+import { defaultPageContent, normalizePageContent } from "./defaultPageContent";
 import { defaultCasePage } from "./casePageConfig";
 import CaseStudyPageEditor from "./CaseStudyPageEditor";
 
@@ -78,7 +78,7 @@ export default function Admin() {
   },[verify]);
 
   const loadSections = React.useCallback(async () => { if (!allowed) return; setSectionsLoading(true); const {data,error}=await supabase.from("site_content").select("content").eq("content_key","section_visibility").maybeSingle(); if(error) setNotice(error.message); else if(data?.content) setSectionVisibility(v=>({...v,...data.content})); setSectionsLoading(false); },[allowed]);
-  const loadPageContent = React.useCallback(async () => { if (!allowed) return; setBusy(true); const {data,error}=await supabase.from("site_content").select("content").eq("content_key","page_content").maybeSingle(); if(error) setNotice(error.message); const merged=data?.content ? {...defaultPageContent,...data.content} : defaultPageContent; setPageContent(merged); setBusy(false); },[allowed]);
+  const loadPageContent = React.useCallback(async () => { if (!allowed) return; setBusy(true); const {data,error}=await supabase.from("site_content").select("content").eq("content_key","page_content").maybeSingle(); if(error) setNotice(error.message); const merged=normalizePageContent(data?.content); setPageContent(merged); setBusy(false); },[allowed]);
   const load = React.useCallback(async () => {
     if (!allowed || tab === "sections") return;
     setBusy(true);
