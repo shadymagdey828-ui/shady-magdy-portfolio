@@ -94,7 +94,7 @@ function App() {
       if (projectResult.data?.length) { setCmsProjects(projectResult.data.map((item,index) => ({
         n: String(index + 1).padStart(2,"0"), name: item.client_name, type: item.industry || item.title,
         desc: item.summary || "", tags: item.role ? [item.role] : ["Marketing Strategy"],
-        tone: ["red","wine","plum","dark"][index % 4], cover: item.cover_image
+        tone: ["red","wine","plum","dark"][index % 4], cover: item.cover_image, logo: item.page_config?.nav?.logo || ""
       }))); setCmsCaseStudies(Object.fromEntries(projectResult.data.map(item => [String(item.client_name || item.title || "").toUpperCase(), {category:item.industry || "", overview:item.summary || "", challenge:item.challenge || "", strategy:item.strategy || "", execution:item.execution || "", role:item.role || "", deliverables:Array.isArray(item.deliverables)?item.deliverables:[], gallery:Array.isArray(item.gallery)?item.gallery:[], page_config:item.page_config && Object.keys(item.page_config).length ? item.page_config : defaultCasePage(item)}]))); }
       if (experienceResult.data?.length) setCmsExperience(experienceResult.data);
       if (skillResult.data?.length) setCmsSkills(skillResult.data);
@@ -167,7 +167,7 @@ function App() {
               <div className={"project-visual " + p.tone}>{p.cover && <img className="project-cover-image" src={p.cover} alt={p.name} loading="lazy" /> }
                 <span className="visual-no">{p.n} / CASE</span>
                 <div className="visual-orbit" />
-                <div className="visual-name">{p.name}<sup>®</sup></div>
+                {p.logo ? <img className="project-brand-logo" src={p.logo} alt={p.name+" logo"} /> : <div className="visual-name">{p.name}<sup>®</sup></div>}
                 <span className="visual-bottom">BRAND COMMUNICATION</span>
               </div>
               <div className="project-info">
