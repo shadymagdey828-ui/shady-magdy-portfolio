@@ -161,7 +161,8 @@
   opacity:.7;
 }
 .hero-red-visual .hero-personal-image{
-  z-index:1;
+  /* Keep the portrait above every decorative red line and frame layer. */
+  z-index:3;
   inset:20px 5% 42px;
   width:90%;
   height:calc(100% - 62px);
