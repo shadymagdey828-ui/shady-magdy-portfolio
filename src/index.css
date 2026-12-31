@@ -256,3 +256,29 @@
 .case-preview-logo strong{color:white;font-size:clamp(17px,2vw,28px);letter-spacing:.04em}
 @media(max-width:760px){.case-color-editor{grid-template-columns:1fr}.case-color-preview{min-height:165px}}
 
+
+
+/* Subtle hover interaction for Selected Work cards */
+.project{transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.project:hover{transform:translateY(-5px)}
+.project-visual{isolation:isolate;transition:box-shadow .4s ease,filter .4s ease}
+.project-visual::after{
+  content:"";position:absolute;z-index:2;top:-35%;left:-75%;width:42%;height:170%;
+  pointer-events:none;transform:rotate(24deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);
+  transition:left .75s cubic-bezier(.2,.7,.2,1)
+}
+.project:hover .project-visual::after{left:135%}
+.project:hover .project-visual{box-shadow:0 18px 42px rgba(0,0,0,.24);filter:saturate(1.06)}
+.project .visual-orbit{transition:transform .65s cubic-bezier(.2,.7,.2,1),border-color .4s ease}
+.project:hover .visual-orbit{transform:scaleY(.58) rotate(-12deg) scale(1.06);border-color:rgba(255,255,255,.3)}
+.project .project-logo-plate,.project .project-brand-logo,.project .visual-name{
+  transition:transform .45s cubic-bezier(.2,.7,.2,1),filter .45s ease
+}
+.project:hover .project-logo-plate,.project:hover .project-brand-logo,.project:hover .visual-name{
+  transform:scale(1.045)
+}
+.project .project-arrow{transition:transform .3s ease,background .3s ease,border-color .3s ease}
+.project:hover .project-arrow{transform:translate(2px,-2px);border-color:var(--red);background:rgba(209,10,22,.12)}
+@media(hover:none){.project:hover{transform:none}.project:hover .project-visual::after{left:-75%}.project:hover .visual-orbit{transform:scaleY(.58) rotate(-25deg)}.project:hover .project-logo-plate,.project:hover .project-brand-logo,.project:hover .visual-name{transform:none}}
+@media(prefers-reduced-motion:reduce){.project,.project-visual,.project-visual::after,.project .visual-orbit,.project .project-logo-plate,.project .project-brand-logo,.project .visual-name,.project .project-arrow{transition:none!important}}
