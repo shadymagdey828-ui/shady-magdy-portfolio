@@ -134,7 +134,7 @@ function App() {
           <motion.div variants={reveal} className="hero-redesign-actions"><a className="hero-red-primary" href="#work">{pc.hero.primaryButton} <ArrowUpRight/></a><a className="hero-red-secondary" href="#about">{pc.hero.secondaryButton}</a></motion.div>
         </motion.div>
         <motion.div className="hero-red-visual" initial={{opacity:0,x:25}} animate={{opacity:1,x:0}} transition={{duration:.8,delay:.2}} aria-label="Shady Magdy visual identity">
-          {pc.hero.visualImage ? <img className="hero-personal-image" src={pc.hero.visualImage} alt="Shady Magdy"/> : <><div className="hero-red-diagonal"/><div className="hero-red-ghost">SM</div><div className="hero-red-monogram">SM<span>.</span></div></>}<div className="hero-red-caption"><span>STRATEGY / CREATIVE / EXECUTION</span><b>SHADY MAGDY</b></div>
+          <div className="hero-red-diagonal"/><div className="hero-red-ghost">SM</div>{pc.hero.visualImage ? <img className="hero-personal-image" src={pc.hero.visualImage} alt="Shady Magdy"/> : <div className="hero-red-monogram">SM<span>.</span></div>}<div className="hero-red-caption"><span>STRATEGY / CREATIVE / EXECUTION</span><b>SHADY MAGDY</b></div>
         </motion.div>
       </div>
       <div className="hero-red-stats"><div><strong>{pc.hero.statOne}</strong><small>{pc.hero.statOneLabel}</small></div><div><strong>{pc.hero.statTwo}</strong><small>{pc.hero.statTwoLabel}</small></div><div><strong>{pc.hero.statThree}</strong><small>{pc.hero.statThreeLabel}</small></div></div>
