@@ -81,3 +81,21 @@ export const defaultPageContent = {
   },
   customSections: []
 };
+
+// Accept both the current structured CMS format and the legacy logo-array format.
+export function normalizePageContent(value) {
+  const stored = Array.isArray(value)
+    ? { clients: { logos: value } }
+    : (value && typeof value === "object" ? value : {});
+  return {
+    ...defaultPageContent,
+    ...stored,
+    hero: { ...defaultPageContent.hero, ...(stored.hero || {}) },
+    about: { ...defaultPageContent.about, ...(stored.about || {}) },
+    work: { ...defaultPageContent.work, ...(stored.work || {}) },
+    clients: { ...defaultPageContent.clients, ...(stored.clients || {}) },
+    education: { ...defaultPageContent.education, ...(stored.education || {}) },
+    contact: { ...defaultPageContent.contact, ...(stored.contact || {}) },
+    customSections: Array.isArray(stored.customSections) ? stored.customSections : defaultPageContent.customSections
+  };
+}
