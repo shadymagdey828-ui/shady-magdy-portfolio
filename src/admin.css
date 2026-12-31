@@ -3,3 +3,53 @@
 .site-content-editor{max-width:1100px}.content-object{border:1px solid rgba(255,255,255,.12);padding:20px;margin:18px 0;min-width:0}.content-object legend{padding:0 10px;color:#e9b2b6;font-size:12px;letter-spacing:1.2px;text-transform:uppercase}.content-object-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.content-field{min-width:0}.content-field.wide{grid-column:1/-1}.content-leaf{display:flex;flex-direction:column;gap:8px;font-size:11px;color:#c6bec0;letter-spacing:.4px}.content-leaf input,.content-leaf textarea{width:100%;background:#171419;border:1px solid rgba(255,255,255,.15);padding:13px;color:#fff;border-radius:4px;font:inherit;font-size:13px;letter-spacing:0}.content-leaf textarea{min-height:88px;resize:vertical}.content-array{border:1px solid rgba(255,255,255,.13);padding:16px;margin:14px 0}.content-array-item{padding:14px;margin:12px 0;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.08)}.content-node-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.content-node-head h3{font-size:12px;text-transform:uppercase;letter-spacing:1px}.content-node-head button,.content-array-item button{background:transparent;border:1px solid rgba(255,255,255,.2);color:#eee;padding:8px 11px;cursor:pointer}.content-array-item .content-object{margin:0}.content-node-head button.danger{color:#ff8d94;border-color:#74313a}@media(max-width:700px){.content-object-grid{grid-template-columns:1fr}.content-field.wide{grid-column:auto}.content-object{padding:12px}.content-array{padding:10px}}
 
 .content-image-picker{display:inline-flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:9px;background:#a50c1b;color:#fff!important;border:1px solid #d94b59;border-radius:4px;padding:12px 16px;margin:0!important;font:600 11px "DM Sans",sans-serif!important;letter-spacing:.4px;cursor:pointer;min-height:42px}.content-image-picker svg{width:17px;height:17px;display:block;flex:none}.content-image-picker:hover{background:#c01628}.content-image-leaf>div small{color:#a9a0a3;font-size:10px}
+
+/* Client logo previews: keep brand marks compact inside the CMS editor. */
+.site-content-editor .content-array-item .content-image-preview{
+  display:block;
+  width:100%;
+  max-width:280px;
+  height:112px;
+  max-height:112px;
+  margin:12px 0 4px;
+  padding:12px;
+  object-fit:contain;
+  object-position:center;
+  background:#fff;
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:5px;
+}
+.site-content-editor .content-array-item .content-image-picker{
+  display:inline-flex;
+  width:max-content;
+  max-width:100%;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:10px 14px;
+  margin:4px 0;
+  background:#a50c1b;
+  color:#fff;
+  border:1px solid #d94b59;
+  border-radius:4px;
+  cursor:pointer;
+  font-size:11px;
+}
+.site-content-editor .content-array-item .content-image-picker input[type="file"]{
+  display:block;
+  width:auto;
+  max-width:220px;
+  padding:0;
+  margin:0;
+  border:0;
+  background:transparent;
+  color:#fff;
+  font-size:11px;
+}
+@media(max-width:700px){
+  .site-content-editor .content-array-item .content-image-preview{
+    max-width:100%;
+    height:96px;
+    max-height:96px;
+  }
+}
