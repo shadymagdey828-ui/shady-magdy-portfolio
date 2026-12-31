@@ -198,3 +198,16 @@
 .hero-red-visual .hero-red-caption { position:absolute; z-index:30 !important; }
 .hero-red-visual:has(.hero-personal-image)::before,
 .hero-red-visual:has(.hero-personal-image)::after { z-index:0 !important; pointer-events:none; }
+
+
+/* Black bottom fade: blend the portrait into the dark hero from the lower torso down. */
+.hero-red-visual:has(.hero-personal-image)::before{
+  z-index:25!important;
+  background:
+    linear-gradient(to bottom, transparent 48%, rgba(8,8,9,.12) 62%, rgba(8,8,9,.58) 82%, #080809 100%),
+    linear-gradient(90deg, transparent 49.8%, rgba(245,241,240,.045) 50%, transparent 50.2%);
+  pointer-events:none;
+}
+.hero-red-visual:has(.hero-personal-image)::after{z-index:1!important;}
+.hero-red-visual:has(.hero-personal-image) .hero-personal-image{z-index:20!important;}
+.hero-red-visual:has(.hero-personal-image) .hero-red-caption{z-index:30!important;}
