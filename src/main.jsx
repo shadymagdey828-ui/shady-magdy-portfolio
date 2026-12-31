@@ -167,7 +167,7 @@ function App() {
               <div className={"project-visual " + p.tone}>{p.cover && <img className="project-cover-image" src={p.cover} alt={p.name} loading="lazy" /> }
                 <span className="visual-no">{p.n} / CASE</span>
                 <div className="visual-orbit" />
-                {p.logo ? <img className="project-brand-logo" src={p.logo} alt={p.name+" logo"} /> : <div className="visual-name">{p.name}<sup>®</sup></div>}
+                {p.logo ? <div className="project-logo-plate"><img className="project-brand-logo" src={p.logo} alt={p.name+" logo"} /></div> : <div className="visual-name">{p.name}<sup>®</sup></div>}
                 <span className="visual-bottom">BRAND COMMUNICATION</span>
               </div>
               <div className="project-info">
